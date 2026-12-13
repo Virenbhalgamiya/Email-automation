@@ -1,0 +1,3 @@
+# Put one email address per line (or paste text/tables containing emails; the tool extracts them automatically)
+recruiter1@company.com
+recruiter2@company.com

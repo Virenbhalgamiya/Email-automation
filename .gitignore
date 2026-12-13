@@ -1,0 +1,24 @@
+# Secrets & personal configuration
+.env
+subject.txt
+body.txt
+body_*.txt
+signature.txt
+emails.txt
+new_mails.txt
+
+# Progress logs
+progress*.json
+progress*.json.bak
+backup_progress_*.json
+bounced_*.json
+
+# Personal attachments & input lists
+*.pdf
+*.docx
+
+# Python environment & cache
+.venv/
+__pycache__/
+*.pyc
+*.log
