@@ -16,6 +16,7 @@ bounced_*.json
 # Personal attachments & input lists
 *.pdf
 *.docx
+!verified_sent_emails.docx
 
 # Python environment & cache
 .venv/

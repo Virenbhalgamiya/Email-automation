@@ -42,7 +42,7 @@ cp emails.example.txt emails.txt
    - `GMAIL_EMAIL_1`: Your Gmail address
    - `GMAIL_APP_PASSWORD_1`: Your **16-character Gmail App Password** *(Google Account -> Security -> enable 2-Step Verification -> search "App passwords" -> generate one)*
    - `SENDER_NAME`: Your full name
-   - `WORD_FILE_PATHS`: If you received `verified_sent_emails.docx`, drop it inside this folder and set `WORD_FILE_PATHS=verified_sent_emails.docx`
+   - `WORD_FILE_PATHS`: Already pre-set to `verified_sent_emails.docx` (included in this repo!)
    - `RESUME_PATH`: Full path to your resume PDF (or leave blank to send without an attachment)
 2. **`subject.txt`** — Your email subject line.
 3. **`body.txt`** — Your email body *(supports `- ` bullets, `**bold**`, and URLs)*.
