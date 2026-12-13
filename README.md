@@ -1,77 +1,80 @@
 # Email Automation Tool
 
-A clean, easy-to-use Python email automation toolkit supporting two outreach workflows:
-
-1. **Bulk Mode (`send_emails.py`)** — Send one `subject.txt` + `body.txt` (+ optional resume & signature) to a list of emails extracted from `.txt` or `.docx` files.
-2. **Personalized Batch Mode (`send_batch_outreach.py`)** — Send custom per-recipient emails from a `.docx` file (create Gmail **Drafts** first for review, send directly in **parallel**, or send existing drafts).
+Send job outreach emails cleanly from Gmail using either:
+- **Bulk Mode (`send_emails.py`)** — Send one `subject.txt` + `body.txt` (+ optional resume & signature) to a list of emails (e.g. `verified_sent_emails.docx`).
+- **Personalized Batch Mode (`send_batch_outreach.py`)** — Send custom per-company emails from a `.docx` file (create Gmail **Drafts** first or send in **parallel**).
 
 ---
 
-## 1. Quick Setup (First Time Only)
+## Quick Setup (5 Minutes, One-Time)
 
-1. **Install Python 3.10+** and create a virtual environment:
-   ```powershell
-   # Windows PowerShell
-   python -m venv .venv
-   .venv\Scripts\activate
-   pip install -r requirements.txt
-   ```
-   *(If PowerShell blocks `activate`, run commands directly with `.venv\Scripts\python.exe ...`. On Mac/Linux use `source .venv/bin/activate`.)*
+### Step 1: Clone & auto-create starter files
+Open PowerShell (Windows) or Terminal (Mac/Linux) and paste this whole block:
 
-2. **Create your `.env` file** by copying `.env.example`:
-   ```powershell
-   copy .env.example .env
-   ```
-   Open `.env` and fill in:
+**Windows PowerShell:**
+```powershell
+git clone https://github.com/Virenbhalgamiya/Email-automation.git
+cd Email-automation
+python -m venv .venv
+.venv\Scripts\python.exe -m pip install -r requirements.txt
+copy .env.example .env
+copy subject.example.txt subject.txt
+copy body.example.txt body.txt
+copy signature.example.txt signature.txt
+copy emails.example.txt emails.txt
+```
+
+**Mac / Linux:**
+```bash
+git clone https://github.com/Virenbhalgamiya/Email-automation.git
+cd Email-automation
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+cp .env.example .env
+cp subject.example.txt subject.txt
+cp body.example.txt body.txt
+cp signature.example.txt signature.txt
+cp emails.example.txt emails.txt
+```
+
+### Step 2: Edit only these 4 files
+1. **`.env`** — Fill in:
    - `GMAIL_EMAIL_1`: Your Gmail address
-   - `GMAIL_APP_PASSWORD_1`: A **16-character Gmail App Password** (enable **2-Step Verification** in Google Account -> Security, then search **App passwords** to generate one)
-   - `SENDER_NAME`: Your display name (optional)
-   - `RESUME_PATH`: Path to your resume PDF, or leave blank if you don't want an attachment
+   - `GMAIL_APP_PASSWORD_1`: Your **16-character Gmail App Password** *(Google Account -> Security -> enable 2-Step Verification -> search "App passwords" -> generate one)*
+   - `SENDER_NAME`: Your full name
+   - `WORD_FILE_PATHS`: If you received `verified_sent_emails.docx`, drop it inside this folder and set `WORD_FILE_PATHS=verified_sent_emails.docx`
+   - `RESUME_PATH`: Full path to your resume PDF (or leave blank to send without an attachment)
+2. **`subject.txt`** — Your email subject line.
+3. **`body.txt`** — Your email body *(supports `- ` bullets, `**bold**`, and URLs)*.
+4. **`signature.txt`** — Your signature *(or leave `SIGNATURE_FILE_PATH=` blank in `.env` if you don't want one)*.
 
-3. **Create your email content files**:
-   ```powershell
-   copy subject.example.txt subject.txt
-   copy body.example.txt body.txt
-   copy signature.example.txt signature.txt
-   copy emails.example.txt emails.txt
-   ```
-   Edit `subject.txt`, `body.txt`, and `signature.txt` with your own text.
-   - If you don't want a signature appended automatically, either delete `signature.txt` or leave `SIGNATURE_FILE_PATH=` blank in `.env`.
-   - Supports `- bullet points`, `**bold text**`, URLs, and `[Link Text](https://...)` markdown links.
-   - Everything renders in a consistent `Arial 14px` font across body and signature.
-
-4. **Send a test email to yourself first**:
-   ```powershell
-   python send_test.py
-   ```
-   Check your inbox to verify formatting, links, signature, and attachment!
+### Step 3: Send a test email to yourself
+```powershell
+.venv\Scripts\python.exe send_test.py
+```
+*(Mac/Linux: replace `.venv\Scripts\python.exe` with `.venv/bin/python`.)*
+Check your inbox to verify formatting, signature, links, and resume!
 
 ---
 
-## 2. Mode A: Bulk Email Sending (`send_emails.py`)
+## Daily Sending: Bulk Mode (`send_emails.py`)
 
-Put your recipient email addresses inside a `.txt` or `.docx` file and set `WORD_FILE_PATHS` in `.env`.
+```powershell
+# 1. Preview first (sends nothing)
+.venv\Scripts\python.exe send_emails.py --dry-run
 
-1. **Preview safely (no emails sent):**
-   ```powershell
-   python send_emails.py --dry-run
-   ```
-2. **Send sequentially:**
-   ```powershell
-   python send_emails.py
-   ```
-3. **Send in parallel (faster, e.g., 4 workers in one command):**
-   ```powershell
-   python send_emails.py --workers 4
-   ```
+# 2. Send in parallel (4 workers at once)
+.venv\Scripts\python.exe send_emails.py --workers 4
+```
 
-Progress is automatically saved to `progress.json` so re-running never double-emails anyone already sent.
+* **Resume-safe:** Sent addresses are saved in `progress.json`, so running it again next day automatically continues from where you stopped without emailing anyone twice.
+* **Daily Limit:** Gmail allows ~500 emails/day per free account (`MAX_EMAILS_PER_RUN=400` and `EMAILS_PER_SENDER=100` by default in `.env`). You can add `GMAIL_EMAIL_2` / `GMAIL_APP_PASSWORD_2` in `.env` if you want to rotate across multiple accounts.
 
 ---
 
-## 3. Mode B: Personalized Batch Outreach (`send_batch_outreach.py`)
+## Optional: Personalized Batch Mode (`send_batch_outreach.py`)
 
-Use this when each company/person has a custom email inside a `.docx` file formatted like:
+Use this only if you have a `.docx` where **each company has a custom message** formatted like:
 
 ```text
 Batch 1 - Acme Corp
@@ -83,30 +86,16 @@ Hi [Name],
 Custom paragraph tailored to Acme Corp...
 ```
 
-### Commands:
-1. **Preview parsed emails & signature (no emails sent):**
-   ```powershell
-   python send_batch_outreach.py --docx "path\to\Batch.docx" --mode dry-run
-   ```
-2. **Create Gmail Drafts in parallel (so you can review before sending):**
-   ```powershell
-   python send_batch_outreach.py --docx "path\to\Batch.docx" --mode draft --workers 4
-   ```
-3. **Send directly in parallel:**
-   ```powershell
-   python send_batch_outreach.py --docx "path\to\Batch.docx" --mode send --workers 4
-   ```
-   - Add `--attach-resume` if you want to attach `RESUME_PATH` from `.env`.
-   - Add `--strip-existing-sig` if your `.docx` ends with a placeholder `Thanks,\nYour Name` block you want replaced by `signature.txt`.
-4. **Send drafts you already reviewed in Gmail (appending `signature.txt`):**
-   ```powershell
-   python send_batch_outreach.py --mode send-drafts --subject-filter "Application" --workers 4
-   ```
+```powershell
+# Preview parsed emails + signature
+.venv\Scripts\python.exe send_batch_outreach.py --docx "Batch.docx" --mode dry-run
 
----
+# Create Gmail Drafts in parallel (review in Gmail before sending)
+.venv\Scripts\python.exe send_batch_outreach.py --docx "Batch.docx" --mode draft --workers 4
 
-## 4. Tips & Limits
+# Or send directly in parallel (+ --attach-resume if needed)
+.venv\Scripts\python.exe send_batch_outreach.py --docx "Batch.docx" --mode send --workers 4
 
-* **Gmail Daily Limit:** Free `@gmail.com` accounts allow ~500 emails per 24 hours. Keep `MAX_EMAILS_PER_RUN=400` (or lower) in `.env` to avoid temporary lockouts.
-* **Duplicate Protection:** Sent recipients are tracked in `progress.json` (Bulk Mode) and `progress_batch.json` (Batch Mode) so re-running never double-emails anyone.
-* **Mac/Linux:** Replace `copy` with `cp` when copying `.example` files.
+# Send drafts you already reviewed in Gmail (appending signature.txt)
+.venv\Scripts\python.exe send_batch_outreach.py --mode send-drafts --subject-filter "Application" --workers 4
+```
